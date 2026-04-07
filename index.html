@@ -3,269 +3,108 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI工具箱 - 周报生成器 | 简历诊断 | 文案助手</title>
+    <title>AI工具箱 - 20+智能工具</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 20px;
+            min-height: 100vh; padding: 20px;
         }
-        
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
-        }
-        
-        header {
-            text-align: center;
-            color: white;
-            margin-bottom: 30px;
-        }
-        
-        h1 {
-            font-size: 2.5em;
-            margin-bottom: 10px;
-        }
-        
-        .subtitle {
-            opacity: 0.9;
-            font-size: 1.1em;
-        }
+        .container { max-width: 900px; margin: 0 auto; }
+        header { text-align: center; color: white; margin-bottom: 30px; }
+        h1 { font-size: 2.2em; margin-bottom: 10px; }
+        .subtitle { opacity: 0.9; font-size: 1.1em; }
         
         .api-config {
-            background: white;
-            padding: 20px;
-            border-radius: 12px;
-            margin-bottom: 20px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            background: white; padding: 20px; border-radius: 12px;
+            margin-bottom: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);
         }
-        
-        .api-config label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 600;
-            color: #333;
-        }
-        
+        .api-config label { display: block; margin-bottom: 8px; font-weight: 600; color: #333; }
         .api-config input, .api-config select {
-            width: 100%;
-            padding: 12px;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            font-size: 14px;
-            margin-bottom: 10px;
+            width: 100%; padding: 12px; border: 2px solid #e0e0e0;
+            border-radius: 8px; font-size: 14px; margin-bottom: 10px;
         }
+        .api-config input:focus, .api-config select:focus { outline: none; border-color: #667eea; }
         
-        .api-config input:focus, .api-config select:focus {
-            outline: none;
-            border-color: #667eea;
+        .category-title {
+            color: white; font-size: 1.1em; margin: 25px 0 15px 0;
+            padding-bottom: 8px; border-bottom: 2px solid rgba(255,255,255,0.3);
         }
         
         .tabs {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 10px; margin-bottom: 20px;
         }
-        
         .tab {
-            flex: 1;
-            min-width: 120px;
-            padding: 15px 20px;
-            background: rgba(255,255,255,0.2);
-            border: none;
-            border-radius: 12px;
-            color: white;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s;
+            padding: 12px 15px; background: rgba(255,255,255,0.2);
+            border: none; border-radius: 10px; color: white;
+            font-size: 14px; font-weight: 500; cursor: pointer;
+            transition: all 0.3s; text-align: center;
         }
-        
-        .tab:hover {
-            background: rgba(255,255,255,0.3);
-        }
-        
-        .tab.active {
-            background: white;
-            color: #667eea;
-        }
+        .tab:hover { background: rgba(255,255,255,0.3); transform: translateY(-2px); }
+        .tab.active { background: white; color: #667eea; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
         
         .tool-panel {
-            display: none;
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            display: none; background: white; padding: 30px;
+            border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);
         }
+        .tool-panel.active { display: block; }
+        .tool-title { font-size: 1.5em; color: #333; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+        .tool-desc { color: #666; margin-bottom: 20px; line-height: 1.6; padding-bottom: 15px; border-bottom: 1px solid #eee; }
         
-        .tool-panel.active {
-            display: block;
-        }
-        
-        .tool-title {
-            font-size: 1.8em;
-            color: #333;
-            margin-bottom: 20px;
-        }
-        
-        .tool-desc {
-            color: #666;
-            margin-bottom: 20px;
-            line-height: 1.6;
-        }
-        
-        .form-group {
-            margin-bottom: 20px;
-        }
-        
-        .form-group label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 600;
-            color: #333;
-        }
-        
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: #333; }
         .form-group textarea {
-            width: 100%;
-            padding: 15px;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            font-size: 14px;
-            resize: vertical;
-            min-height: 120px;
+            width: 100%; padding: 15px; border: 2px solid #e0e0e0;
+            border-radius: 8px; font-size: 14px; resize: vertical;
+            min-height: 100px; font-family: inherit;
         }
-        
-        .form-group textarea:focus {
-            outline: none;
-            border-color: #667eea;
+        .form-group textarea:focus { outline: none; border-color: #667eea; }
+        .form-group input, .form-group select {
+            width: 100%; padding: 12px; border: 2px solid #e0e0e0;
+            border-radius: 8px; font-size: 14px;
         }
-        
-        .form-group input {
-            width: 100%;
-            padding: 12px;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            font-size: 14px;
-        }
-        
-        .form-group input:focus {
-            outline: none;
-            border-color: #667eea;
-        }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: #667eea; }
         
         .btn {
-            width: 100%;
-            padding: 15px;
+            width: 100%; padding: 15px;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            border: none;
-            border-radius: 8px;
-            color: white;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
+            border: none; border-radius: 8px; color: white;
+            font-size: 16px; font-weight: 600; cursor: pointer;
             transition: transform 0.2s, box-shadow 0.2s;
         }
-        
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
-        }
-        
-        .btn:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4); }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
         
         .result {
-            margin-top: 20px;
-            padding: 20px;
-            background: #f8f9fa;
-            border-radius: 8px;
-            border-left: 4px solid #667eea;
+            margin-top: 20px; padding: 20px; background: #f8f9fa;
+            border-radius: 8px; border-left: 4px solid #667eea;
         }
+        .result-title { font-weight: 600; color: #333; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .copy-btn { padding: 6px 12px; background: #667eea; color: white; border: none; border-radius: 5px; font-size: 12px; cursor: pointer; }
+        .copy-btn:hover { background: #5a6fd6; }
+        .result-content { color: #555; line-height: 1.8; white-space: pre-wrap; }
         
-        .result-title {
-            font-weight: 600;
-            color: #333;
-            margin-bottom: 10px;
-        }
-        
-        .result-content {
-            color: #555;
-            line-height: 1.8;
-            white-space: pre-wrap;
-        }
-        
-        .loading {
-            display: none;
-            text-align: center;
-            padding: 20px;
-        }
-        
-        .loading.active {
-            display: block;
-        }
-        
+        .loading { display: none; text-align: center; padding: 20px; }
+        .loading.active { display: block; }
         .spinner {
-            border: 3px solid #f3f3f3;
-            border-top: 3px solid #667eea;
-            border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            animation: spin 1s linear infinite;
-            margin: 0 auto 10px;
+            border: 3px solid #f3f3f3; border-top: 3px solid #667eea;
+            border-radius: 50%; width: 40px; height: 40px;
+            animation: spin 1s linear infinite; margin: 0 auto 10px;
         }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
         
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
+        .tips { background: #e8f4fd; padding: 15px; border-radius: 8px; margin-top: 15px; font-size: 13px; color: #1976d2; }
+        .tips strong { display: block; margin-bottom: 5px; }
         
-        .tips {
-            background: #fff3cd;
-            padding: 15px;
-            border-radius: 8px;
-            margin-top: 20px;
-            font-size: 14px;
-            color: #856404;
-        }
-        
-        .tips strong {
-            display: block;
-            margin-bottom: 5px;
-        }
-        
-        footer {
-            text-align: center;
-            color: rgba(255,255,255,0.8);
-            margin-top: 30px;
-            padding: 20px;
-        }
+        footer { text-align: center; color: rgba(255,255,255,0.8); margin-top: 30px; padding: 20px; }
         
         @media (max-width: 600px) {
-            h1 {
-                font-size: 1.8em;
-            }
-            
-            .tool-panel {
-                padding: 20px;
-            }
-            
-            .tabs {
-                flex-direction: column;
-            }
-            
-            .tab {
-                width: 100%;
-            }
+            h1 { font-size: 1.6em; }
+            .tool-panel { padding: 20px; }
+            .tabs { grid-template-columns: repeat(3, 1fr); }
+            .tab { padding: 10px 8px; font-size: 12px; }
         }
     </style>
 </head>
@@ -273,156 +112,290 @@
     <div class="container">
         <header>
             <h1>🤖 AI工具箱</h1>
-            <p class="subtitle">周报生成器 | 简历诊断 | 文案助手</p>
+            <p class="subtitle">20+ 智能工具 · 一键生成 · 免费使用</p>
         </header>
         
-        <!-- API配置 -->
         <div class="api-config">
             <label>🔑 选择AI平台</label>
             <select id="apiProvider">
-                <option value="siliconflow" selected>硅基流动（已配置，可直接使用）</option>
-                <option value="deepseek">DeepSeek（推荐，便宜好用）</option>
-                <option value="qwen">通义千问（阿里）</option>
-                <option value="openai">OpenAI（ChatGPT）</option>
+                <option value="siliconflow" selected>硅基流动（已配置）</option>
+                <option value="deepseek">DeepSeek（推荐）</option>
+                <option value="qwen">通义千问</option>
+                <option value="openai">OpenAI</option>
             </select>
-            
-            <label>🔐 API Key（已预配置，可直接使用）</label>
-            <input type="password" id="apiKey" value="sk-ayflritoqzooigndiyzyegzngtjnaaabokzslxshzybjnvyh" placeholder="请输入你的API Key">
-            
+            <label>🔐 API Key</label>
+            <input type="password" id="apiKey" value="sk-ayflritoqzooigndiyzyegzngtjnaaabokzslxshzybjnvyh" placeholder="请输入API Key">
             <div class="tips">
-                <strong>💡 如何获取API Key？</strong>
-                DeepSeek: <a href="https://platform.deepseek.com" target="_blank">platform.deepseek.com</a> 注册即送免费额度<br>
-                通义千问: <a href="https://dashscope.console.aliyun.com" target="_blank">dashscope.console.aliyun.com</a> 有免费额度<br>
-                硅基流动: <a href="https://siliconflow.cn" target="_blank">siliconflow.cn</a> 注册送额度
+                <strong>💡 免费获取API Key</strong>
+                DeepSeek: platform.deepseek.com | 硅基流动: siliconflow.cn
             </div>
         </div>
         
-        <!-- 工具选择 -->
-        <div class="tabs">
-            <button class="tab active" data-tool="weekly">📝 周报生成</button>
-            <button class="tab" data-tool="resume">📄 简历诊断</button>
-            <button class="tab" data-tool="copywriting">✍️ 文案助手</button>
+        <div class="category-title">💼 职场办公</div>
+        <div class="tabs" id="tabs-office">
+            <button class="tab active" data-tool="weekly">📝 周报</button>
+            <button class="tab" data-tool="resume">📄 简历</button>
+            <button class="tab" data-tool="email">📧 邮件</button>
+            <button class="tab" data-tool="meeting">📋 会议</button>
+            <button class="tab" data-tool="report">📊 汇报</button>
         </div>
         
-        <!-- 周报生成器 -->
-        <div id="weekly" class="tool-panel active">
-            <h2 class="tool-title">📝 AI周报生成器</h2>
-            <p class="tool-desc">输入你本周的工作内容关键词，AI帮你生成专业的工作周报。</p>
-            
-            <div class="form-group">
-                <label>本周工作内容（每行一个）</label>
-                <textarea id="weeklyInput" placeholder="例如：
-完成了用户登录模块的测试
-修复了3个bug
-参加了2次需求评审会议
-优化了自动化测试脚本"></textarea>
-            </div>
-            
-            <div class="form-group">
-                <label>周报风格</label>
-                <select id="weeklyStyle">
-                    <option value="formal">正式专业（适合发领导）</option>
-                    <option value="simple">简洁明了（适合团队内部）</option>
-                    <option value="detailed">详细展开（适合绩效汇报）</option>
-                </select>
-            </div>
-            
-            <button class="btn" onclick="generateWeekly()">生成周报</button>
-            
-            <div class="loading" id="weeklyLoading">
-                <div class="spinner"></div>
-                <p>AI正在生成周报...</p>
-            </div>
-            
-            <div class="result" id="weeklyResult" style="display: none;">
-                <div class="result-title">📄 生成的周报</div>
-                <div class="result-content" id="weeklyContent"></div>
-            </div>
+        <div class="category-title">✨ 内容创作</div>
+        <div class="tabs" id="tabs-content">
+            <button class="tab" data-tool="copywriting">✍️ 文案</button>
+            <button class="tab" data-tool="xiaohongshu">📕 小红书</button>
+            <button class="tab" data-tool="script">🎬 脚本</button>
+            <button class="tab" data-tool="article">📰 文章</button>
+            <button class="tab" data-tool="title">💡 标题</button>
         </div>
         
-        <!-- 简历诊断 -->
-        <div id="resume" class="tool-panel">
-            <h2 class="tool-title">📄 AI简历诊断</h2>
-            <p class="tool-desc">粘贴你的简历内容，AI帮你分析问题并给出优化建议。</p>
-            
-            <div class="form-group">
-                <label>简历内容</label>
-                <textarea id="resumeInput" placeholder="请粘贴你的简历内容..." style="min-height: 200px;"></textarea>
-            </div>
-            
-            <div class="form-group">
-                <label>目标职位（可选）</label>
-                <input type="text" id="resumeJob" placeholder="例如：软件测试工程师、产品经理">
-            </div>
-            
-            <button class="btn" onclick="analyzeResume()">诊断简历</button>
-            
-            <div class="loading" id="resumeLoading">
-                <div class="spinner"></div>
-                <p>AI正在分析简历...</p>
-            </div>
-            
-            <div class="result" id="resumeResult" style="display: none;">
-                <div class="result-title">🔍 诊断结果</div>
-                <div class="result-content" id="resumeContent"></div>
-            </div>
+        <div class="category-title">📚 学习成长</div>
+        <div class="tabs" id="tabs-learn">
+            <button class="tab" data-tool="summary">📖 总结</button>
+            <button class="tab" data-tool="translate">🌐 翻译</button>
+            <button class="tab" data-tool="explain">🎓 讲解</button>
+            <button class="tab" data-tool="code">💻 代码</button>
+            <button class="tab" data-tool="english">🗣️ 英语</button>
         </div>
         
-        <!-- 文案助手 -->
-        <div id="copywriting" class="tool-panel">
-            <h2 class="tool-title">✍️ AI文案助手</h2>
-            <p class="tool-desc">输入产品或服务信息，AI帮你生成营销文案。</p>
-            
-            <div class="form-group">
-                <label>产品/服务名称</label>
-                <input type="text" id="productName" placeholder="例如：智能手表、在线课程">
-            </div>
-            
-            <div class="form-group">
-                <label>核心卖点</label>
-                <textarea id="productFeatures" placeholder="例如：
-续航7天
-防水防尘
-支持50种运动模式"></textarea>
-            </div>
-            
-            <div class="form-group">
-                <label>文案类型</label>
-                <select id="copyType">
-                    <option value="xiaohongshu">小红书种草文</option>
-                    <option value="ads">广告文案</option>
-                    <option value="friends">朋友圈文案</option>
-                    <option value="detail">商品详情页</option>
-                </select>
-            </div>
-            
-            <button class="btn" onclick="generateCopy()">生成文案</button>
-            
-            <div class="loading" id="copyLoading">
-                <div class="spinner"></div>
-                <p>AI正在生成文案...</p>
-            </div>
-            
-            <div class="result" id="copyResult" style="display: none;">
-                <div class="result-title">✨ 生成的文案</div>
-                <div class="result-content" id="copyContent"></div>
-            </div>
+        <div class="category-title">🏠 生活助手</div>
+        <div class="tabs" id="tabs-life">
+            <button class="tab" data-tool="recipe">🍳 菜谱</button>
+            <button class="tab" data-tool="travel">✈️ 旅行</button>
+            <button class="tab" data-tool="gift">🎁 礼物</button>
+            <button class="tab" data-tool="name">🏷️ 起名</button>
+            <button class="tab" data-tool="chat">💬 聊天</button>
         </div>
         
-        <footer>
-            <p>Made with ❤️ by AI工具箱 | 2026</p>
-        </footer>
+        <div id="tool-panels"></div>
+        
+        <footer><p>Made with ❤️ by AI工具箱 | 2026</p></footer>
     </div>
     
     <script>
+        const tools = {
+            weekly: {
+                icon: '📝', title: 'AI周报生成器', desc: '输入本周工作内容，一键生成专业周报',
+                fields: [
+                    { type: 'textarea', id: 'input', label: '本周工作内容（每行一个）', placeholder: '例如：\n完成用户登录模块测试\n修复3个bug\n参加需求评审' },
+                    { type: 'select', id: 'style', label: '周报风格', options: [{value:'formal',text:'正式专业'},{value:'simple',text:'简洁明了'},{value:'detailed',text:'详细展开'}]}
+                ],
+                prompt: (f) => `写工作周报。\n工作内容：\n${f.input}\n风格：${f.style}。结构：本周完成、进行中、下周计划。300-500字。`
+            },
+            resume: {
+                icon: '📄', title: 'AI简历诊断', desc: '粘贴简历，AI分析问题并给出优化建议',
+                fields: [
+                    { type: 'textarea', id: 'input', label: '简历内容', placeholder: '粘贴简历...', rows: 8 },
+                    { type: 'text', id: 'job', label: '目标职位（可选）', placeholder: '例如：软件测试工程师' }
+                ],
+                prompt: (f) => `诊断简历。目标职位：${f.job||'未指定'}\n简历：\n${f.input}\n分析：1.打分(满分100) 2.问题3-5个 3.优化建议 4.亮点提炼 5.修改示例`
+            },
+            email: {
+                icon: '📧', title: 'AI邮件撰写', desc: '输入要点，生成专业商务邮件',
+                fields: [
+                    { type: 'text', id: 'to', label: '收件人', placeholder: '张总、HR' },
+                    { type: 'text', id: 'subject', label: '邮件主题', placeholder: '请假申请、项目汇报' },
+                    { type: 'textarea', id: 'content', label: '邮件要点', placeholder: '要表达的主要内容...' },
+                    { type: 'select', id: 'tone', label: '语气风格', options: [{value:'formal',text:'正式礼貌'},{value:'friendly',text:'友好亲切'},{value:'direct',text:'简洁直接'}]}
+                ],
+                prompt: (f) => `写邮件。收件人：${f.to}，主题：${f.subject}，要点：${f.content}，语气：${f.tone}。格式规范，200-400字。`
+            },
+            meeting: {
+                icon: '📋', title: 'AI会议纪要', desc: '输入讨论内容，生成规范会议纪要',
+                fields: [
+                    { type: 'text', id: 'topic', label: '会议主题', placeholder: '产品需求评审会' },
+                    { type: 'text', id: 'attendees', label: '参会人员', placeholder: '张三、李四' },
+                    { type: 'textarea', id: 'content', label: '讨论内容', placeholder: '会议讨论的主要内容...' }
+                ],
+                prompt: (f) => `整理会议纪要。主题：${f.topic}，参会：${f.attendees}，内容：${f.content}。格式：主题、参会人、讨论内容、决议事项、后续行动。`
+            },
+            report: {
+                icon: '📊', title: 'AI工作汇报', desc: '生成各类工作汇报材料',
+                fields: [
+                    { type: 'select', id: 'type', label: '汇报类型', options: [{value:'monthly',text:'月度'},{value:'quarterly',text:'季度'},{value:'yearly',text:'年度'},{value:'project',text:'项目'}]},
+                    { type: 'textarea', id: 'content', label: '工作内容/成果', placeholder: '主要工作内容和成果...' },
+                    { type: 'textarea', id: 'data', label: '关键数据（可选）', placeholder: '完成率95%、增长20%' }
+                ],
+                prompt: (f) => `写${f.type}工作汇报。内容：${f.content}。数据：${f.data||'无'}。结构：概述、重点工作、数据亮点、反思、下一步。`
+            },
+            copywriting: {
+                icon: '✍️', title: 'AI文案助手', desc: '输入产品信息，生成营销文案',
+                fields: [
+                    { type: 'text', id: 'product', label: '产品名称', placeholder: '智能手表' },
+                    { type: 'textarea', id: 'features', label: '核心卖点', placeholder: '每行一个卖点...' },
+                    { type: 'select', id: 'type', label: '文案类型', options: [{value:'ads',text:'广告文案'},{value:'friends',text:'朋友圈'},{value:'detail',text:'商品详情页'}]}
+                ],
+                prompt: (f) => `写营销文案。产品：${f.product}，卖点：${f.features}，类型：${f.type}。吸引眼球，突出卖点，引导行动。`
+            },
+            xiaohongshu: {
+                icon: '📕', title: '小红书文案', desc: '一键生成小红书爆款种草文',
+                fields: [
+                    { type: 'text', id: 'topic', label: '产品/话题', placeholder: '防晒霜、旅行攻略' },
+                    { type: 'textarea', id: 'points', label: '内容要点', placeholder: '想突出的卖点...' },
+                    { type: 'select', id: 'style', label: '风格', options: [{value:'share',text:'真实分享'},{value:'tutorial',text:'教程攻略'},{value:'review',text:'产品测评'}]}
+                ],
+                prompt: (f) => `写小红书笔记。话题：${f.topic}，要点：${f.points}，风格：${f.style}。要求：标题吸引人，开头亲切称呼，分点列举用emoji，结尾引导互动，加话题标签，300-500字。`
+            },
+            script: {
+                icon: '🎬', title: '短视频脚本', desc: '生成抖音/小红书短视频脚本',
+                fields: [
+                    { type: 'text', id: 'topic', label: '视频主题', placeholder: '职场干货、美食制作' },
+                    { type: 'number', id: 'duration', label: '时长（秒）', value: 30 },
+                    { type: 'select', id: 'style', label: '风格', options: [{value:'story',text:'故事剧情'},{value:'tutorial',text:'教程教学'},{value:'funny',text:'搞笑段子'},{value:'knowledge',text:'知识科普'}]}
+                ],
+                prompt: (f) => `写短视频脚本。主题：${f.topic}，时长：${f.duration}秒，风格：${f.style}。格式：分镜描述+台词/旁白。包含：开场钩子(前3秒)、主体、结尾引导。`
+            },
+            article: {
+                icon: '📰', title: 'AI文章生成', desc: '输入主题，生成完整文章',
+                fields: [
+                    { type: 'text', id: 'topic', label: '文章主题', placeholder: '如何提高工作效率' },
+                    { type: 'select', id: 'type', label: '类型', options: [{value:'guide',text:'指南教程'},{value:'opinion',text:'观点评论'},{value:'news',text:'新闻资讯'}]},
+                    { type: 'select', id: 'length', label: '长度', options: [{value:'short',text:'500字'},{value:'medium',text:'1000字'},{value:'long',text:'2000字'}]}
+                ],
+                prompt: (f) => `写文章。主题：${f.topic}，类型：${f.type}，长度：${f.length}。要求：标题吸引人，结构清晰，内容有深度。`
+            },
+            title: {
+                icon: '💡', title: 'AI标题生成', desc: '输入内容，生成吸引眼球的标题',
+                fields: [
+                    { type: 'textarea', id: 'content', label: '内容摘要', placeholder: '文章/视频的主要内容...' },
+                    { type: 'select', id: 'platform', label: '目标平台', options: [{value:'xiaohongshu',text:'小红书'},{value:'douyin',text:'抖音'},{value:'wechat',text:'公众号'},{value:'toutiao',text:'今日头条'}]}
+                ],
+                prompt: (f) => `生成5个标题。内容：${f.content}，平台：${f.platform}。要求：符合平台调性，吸引点击但不标题党，风格多样化，每个标题后简述亮点。`
+            },
+            summary: {
+                icon: '📖', title: 'AI内容总结', desc: '输入长文本，一键生成精炼总结',
+                fields: [
+                    { type: 'textarea', id: 'content', label: '原文内容', placeholder: '粘贴文章、报告...', rows: 8 },
+                    { type: 'select', id: 'length', label: '总结长度', options: [{value:'short',text:'一句话概括'},{value:'medium',text:'要点提炼'},{value:'detailed',text:'详细总结'}]}
+                ],
+                prompt: (f) => `总结以下内容，长度：${f.length}。\n\n${f.content}`
+            },
+            translate: {
+                icon: '🌐', title: 'AI翻译润色', desc: '翻译并润色文本，支持多语言',
+                fields: [
+                    { type: 'textarea', id: 'content', label: '待翻译内容', placeholder: '输入文本...' },
+                    { type: 'select', id: 'to', label: '目标语言', options: [{value:'en',text:'英文'},{value:'zh',text:'中文'},{value:'ja',text:'日文'}]},
+                    { type: 'select', id: 'style', label: '润色风格', options: [{value:'normal',text:'标准'},{value:'formal',text:'正式商务'},{value:'casual',text:'口语化'}]}
+                ],
+                prompt: (f) => `翻译成${f.to}，风格：${f.style}。\n\n${f.content}`
+            },
+            explain: {
+                icon: '🎓', title: 'AI知识讲解', desc: '用简单易懂的方式解释复杂概念',
+                fields: [
+                    { type: 'text', id: 'topic', label: '要讲解的概念', placeholder: '区块链、机器学习' },
+                    { type: 'select', id: 'level', label: '讲解深度', options: [{value:'simple',text:'小白入门'},{value:'normal',text:'普通科普'},{value:'detailed',text:'深入讲解'}]}
+                ],
+                prompt: (f) => `讲解概念：${f.topic}，深度：${f.level}。要求：通俗易懂，使用比喻，结构清晰，给出应用场景。`
+            },
+            code: {
+                icon: '💻', title: 'AI代码助手', desc: '生成代码、解释代码、优化代码',
+                fields: [
+                    { type: 'select', id: 'action', label: '操作类型', options: [{value:'generate',text:'生成代码'},{value:'explain',text:'解释代码'},{value:'optimize',text:'优化代码'},{value:'debug',text:'调试修复'}]},
+                    { type: 'select', id: 'lang', label: '编程语言', options: [{value:'python',text:'Python'},{value:'javascript',text:'JavaScript'},{value:'java',text:'Java'},{value:'sql',text:'SQL'}]},
+                    { type: 'textarea', id: 'content', label: '代码/需求描述', placeholder: '描述需求或粘贴代码...', rows: 8 }
+                ],
+                prompt: (f) => `${f.action}代码，语言：${f.lang}。\n\n${f.content}\n\n要求：代码规范有注释，解释清晰。`
+            },
+            english: {
+                icon: '🗣️', title: 'AI英语学习', desc: '英语对话、语法纠错、作文批改',
+                fields: [
+                    { type: 'select', id: 'action', label: '学习类型', options: [{value:'dialogue',text:'情景对话'},{value:'correct',text:'语法纠错'},{value:'essay',text:'作文批改'},{value:'vocabulary',text:'单词学习'}]},
+                    { type: 'textarea', id: 'content', label: '英语内容', placeholder: '输入内容...' },
+                    { type: 'select', id: 'level', label: '水平', options: [{value:'beginner',text:'初级'},{value:'intermediate',text:'中级'},{value:'advanced',text:'高级'}]}
+                ],
+                prompt: (f) => `英语学习，类型：${f.action}，水平：${f.level}。\n\n${f.content}`
+            },
+            recipe: {
+                icon: '🍳', title: 'AI菜谱生成', desc: '输入食材，生成美味菜谱',
+                fields: [
+                    { type: 'text', id: 'ingredients', label: '现有食材', placeholder: '鸡蛋、西红柿、土豆' },
+                    { type: 'select', id: 'style', label: '菜系', options: [{value:'chinese',text:'家常菜'},{value:'sichuan',text:'川菜'},{value:'cantonese',text:'粤菜'},{value:'western',text:'西餐'}]},
+                    { type: 'select', id: 'difficulty', label: '难度', options: [{value:'easy',text:'简单快手'},{value:'normal',text:'中等'},{value:'hard',text:'复杂'}]}
+                ],
+                prompt: (f) => `根据食材推荐2-3道菜。食材：${f.ingredients}，风格：${f.style}，难度：${f.difficulty}。格式：菜名+食材+步骤+小贴士，标注用时。`
+            },
+            travel: {
+                icon: '✈️', title: 'AI旅行攻略', desc: '生成详细的旅行攻略',
+                fields: [
+                    { type: 'text', id: 'dest', label: '目的地', placeholder: '成都、日本东京' },
+                    { type: 'text', id: 'days', label: '天数', placeholder: '3天' },
+                    { type: 'text', id: 'budget', label: '预算（可选）', placeholder: '人均3000元' },
+                    { type: 'textarea', id: 'prefs', label: '偏好/需求', placeholder: '喜欢美食、想看熊猫...' }
+                ],
+                prompt: (f) => `制定旅行攻略。目的地：${f.dest}，天数：${f.days}，预算：${f.budget||'不限'}，偏好：${f.prefs||'无'}。包含：每日行程、景点美食、交通住宿、预估花费、注意事项。`
+            },
+            gift: {
+                icon: '🎁', title: 'AI礼物推荐', desc: '不知道送什么？AI帮你推荐',
+                fields: [
+                    { type: 'text', id: 'for', label: '送给谁', placeholder: '女朋友、爸爸、同事' },
+                    { type: 'text', id: 'occasion', label: '场合', placeholder: '生日、情人节、乔迁' },
+                    { type: 'text', id: 'budget', label: '预算', placeholder: '200-500元' },
+                    { type: 'textarea', id: 'info', label: 'TA的特点/喜好', placeholder: '喜欢阅读、学做饭...' }
+                ],
+                prompt: (f) => `推荐礼物。送给：${f.for}，场合：${f.occasion}，预算：${f.budget}，特点：${f.info}。推荐3-5个选项，说明理由，标注参考价格。`
+            },
+            name: {
+                icon: '🏷️', title: 'AI起名助手', desc: '给宝宝、品牌、账号起名字',
+                fields: [
+                    { type: 'select', id: 'type', label: '起名类型', options: [{value:'baby',text:'宝宝起名'},{value:'brand',text:'品牌起名'},{value:'account',text:'账号起名'},{value:'pet',text:'宠物起名'}]},
+                    { type: 'textarea', id: 'info', label: '相关信息', placeholder: '姓氏、性别、期望寓意...' }
+                ],
+                prompt: (f) => `${f.type}起名。信息：${f.info}。推荐5-10个名字，每个名字说明寓意和出处。`
+            },
+            chat: {
+                icon: '💬', title: 'AI聊天助手', desc: '和AI聊天，解答问题、提供建议',
+                fields: [
+                    { type: 'textarea', id: 'message', label: '你想聊什么？', placeholder: '随便聊聊，或提问...', rows: 5 }
+                ],
+                prompt: (f) => f.message
+            }
+        };
+        
+        // 渲染工具面板
+        const panelsContainer = document.getElementById('tool-panels');
+        Object.keys(tools).forEach(toolId => {
+            const tool = tools[toolId];
+            const panel = document.createElement('div');
+            panel.className = 'tool-panel';
+            panel.id = `panel-${toolId}`;
+            
+            let fieldsHtml = tool.fields.map(field => {
+                if (field.type === 'textarea') {
+                    return `<div class="form-group"><label>${field.label}</label><textarea id="${toolId}-${field.id}" placeholder="${field.placeholder||''}" rows="${field.rows||4}"></textarea></div>`;
+                } else if (field.type === 'select') {
+                    const options = field.options.map(o => `<option value="${o.value}">${o.text}</option>`).join('');
+                    return `<div class="form-group"><label>${field.label}</label><select id="${toolId}-${field.id}">${options}</select></div>`;
+                } else if (field.type === 'number') {
+                    return `<div class="form-group"><label>${field.label}</label><input type="number" id="${toolId}-${field.id}" value="${field.value||''}" placeholder="${field.placeholder||''}"></div>`;
+                } else {
+                    return `<div class="form-group"><label>${field.label}</label><input type="text" id="${toolId}-${field.id}" value="${field.value||''}" placeholder="${field.placeholder||''}"></div>`;
+                }
+            }).join('');
+            
+            panel.innerHTML = `
+                <h2 class="tool-title">${tool.icon} ${tool.title}</h2>
+                <p class="tool-desc">${tool.desc}</p>
+                ${fieldsHtml}
+                <button class="btn" onclick="runTool('${toolId}')">生成</button>
+                <div class="loading" id="${toolId}-loading"><div class="spinner"></div><p>AI正在生成...</p></div>
+                <div class="result" id="${toolId}-result" style="display:none">
+                    <div class="result-title">📄 结果 <button class="copy-btn" onclick="copyResult('${toolId}')">复制</button></div>
+                    <div class="result-content" id="${toolId}-output"></div>
+                </div>
+            `;
+            panelsContainer.appendChild(panel);
+        });
+        
+        // 显示第一个工具
+        document.getElementById('panel-weekly').classList.add('active');
+        
         // Tab切换
         document.querySelectorAll('.tab').forEach(tab => {
             tab.addEventListener('click', () => {
                 document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
                 document.querySelectorAll('.tool-panel').forEach(p => p.classList.remove('active'));
-                
                 tab.classList.add('active');
-                document.getElementById(tab.dataset.tool).classList.add('active');
+                document.getElementById(`panel-${tab.dataset.tool}`).classList.add('active');
             });
         });
         
@@ -433,7 +406,6 @@
             openai: 'https://api.openai.com/v1/chat/completions',
             siliconflow: 'https://api.siliconflow.cn/v1/chat/completions'
         };
-        
         const modelMap = {
             deepseek: 'deepseek-chat',
             qwen: 'qwen-plus',
@@ -441,197 +413,59 @@
             siliconflow: 'deepseek-ai/DeepSeek-V2.5'
         };
         
-        // 调用API
         async function callAI(prompt) {
             const provider = document.getElementById('apiProvider').value;
             const apiKey = document.getElementById('apiKey').value;
-            
-            if (!apiKey) {
-                alert('请先输入API Key！');
-                return null;
-            }
-            
-            const endpoint = apiEndpoints[provider];
-            const model = modelMap[provider];
+            if (!apiKey) { alert('请输入API Key！'); return null; }
             
             const body = {
-                model: model,
-                messages: [
-                    { role: 'system', content: '你是一个专业的助手，请用中文回答。' },
-                    { role: 'user', content: prompt }
-                ],
+                model: modelMap[provider],
+                messages: [{ role: 'user', content: prompt }],
                 temperature: 0.7
             };
             
             try {
-                const response = await fetch(endpoint, {
+                const res = await fetch(apiEndpoints[provider], {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${apiKey}`
-                    },
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
                     body: JSON.stringify(body)
                 });
-                
-                if (!response.ok) {
-                    throw new Error(`API错误: ${response.status}`);
-                }
-                
-                const data = await response.json();
-                
-                if (provider === 'qwen') {
-                    return data.output.text;
-                } else {
-                    return data.choices[0].message.content;
-                }
-            } catch (error) {
-                alert('调用失败: ' + error.message);
-                return null;
+                if (!res.ok) throw new Error(`API错误: ${res.status}`);
+                const data = await res.json();
+                return provider === 'qwen' ? data.output.text : data.choices[0].message.content;
+            } catch (e) { alert('调用失败: ' + e.message); return null; }
+        }
+        
+        async function runTool(toolId) {
+            const tool = tools[toolId];
+            const fields = {};
+            tool.fields.forEach(f => {
+                const el = document.getElementById(`${toolId}-${f.id}`);
+                fields[f.id] = f.type === 'select' ? el.value : el.value.trim();
+            });
+            
+            // 验证必填
+            const firstField = tool.fields[0];
+            if (!fields[firstField.id]) { alert('请填写' + firstField.label); return; }
+            
+            document.getElementById(`${toolId}-loading`).classList.add('active');
+            document.getElementById(`${toolId}-result`).style.display = 'none';
+            
+            const result = await callAI(tool.prompt(fields));
+            
+            document.getElementById(`${toolId}-loading`).classList.remove('active');
+            if (result) {
+                document.getElementById(`${toolId}-output`).textContent = result;
+                document.getElementById(`${toolId}-result`).style.display = 'block';
             }
         }
         
-        // 生成周报
-        async function generateWeekly() {
-            const input = document.getElementById('weeklyInput').value.trim();
-            const style = document.getElementById('weeklyStyle').value;
-            
-            if (!input) {
-                alert('请输入工作内容！');
-                return;
-            }
-            
-            const styleGuide = {
-                formal: '使用正式、专业的商务语言，适合发给领导',
-                simple: '简洁明了，重点突出，适合团队内部同步',
-                detailed: '详细展开，包含具体成果和数据，适合绩效汇报'
-            };
-            
-            const prompt = `请帮我写一份工作周报。
-
-本周工作内容：
-${input}
-
-要求：
-1. ${styleGuide[style]}
-2. 结构清晰，分为"本周完成"、"进行中"、"下周计划"
-3. 使用专业的工作语言
-4. 适当补充细节，让周报更充实
-5. 控制在300-500字`;
-
-            document.getElementById('weeklyLoading').classList.add('active');
-            document.getElementById('weeklyResult').style.display = 'none';
-            
-            const result = await callAI(prompt);
-            
-            document.getElementById('weeklyLoading').classList.remove('active');
-            
-            if (result) {
-                document.getElementById('weeklyContent').textContent = result;
-                document.getElementById('weeklyResult').style.display = 'block';
-            }
-        }
-        
-        // 分析简历
-        async function analyzeResume() {
-            const resume = document.getElementById('resumeInput').value.trim();
-            const job = document.getElementById('resumeJob').value.trim();
-            
-            if (!resume) {
-                alert('请输入简历内容！');
-                return;
-            }
-            
-            const prompt = `请帮我诊断这份简历，给出详细的优化建议。
-
-${job ? `目标职位：${job}` : ''}
-
-简历内容：
-${resume}
-
-请从以下维度分析：
-1. 【整体评价】给简历打分（满分100分），指出主要问题
-2. 【内容问题】列出3-5个具体问题
-3. 【优化建议】针对每个问题给出具体的修改建议
-4. 【亮点提炼】帮助提炼简历中的优势
-5. 【示例修改】选择简历中一段内容，给出优化前后对比
-
-请用清晰的格式输出，方便阅读。`;
-
-            document.getElementById('resumeLoading').classList.add('active');
-            document.getElementById('resumeResult').style.display = 'none';
-            
-            const result = await callAI(prompt);
-            
-            document.getElementById('resumeLoading').classList.remove('active');
-            
-            if (result) {
-                document.getElementById('resumeContent').textContent = result;
-                document.getElementById('resumeResult').style.display = 'block';
-            }
-        }
-        
-        // 生成文案
-        async function generateCopy() {
-            const name = document.getElementById('productName').value.trim();
-            const features = document.getElementById('productFeatures').value.trim();
-            const type = document.getElementById('copyType').value;
-            
-            if (!name || !features) {
-                alert('请填写产品信息和卖点！');
-                return;
-            }
-            
-            const typeGuide = {
-                xiaohongshu: `小红书种草文风格：
-- 使用emoji表情
-- 开头用"姐妹们/宝子们"等亲切称呼
-- 分点列举卖点，每点用emoji标记
-- 结尾引导互动（点赞、收藏、评论）
-- 300-500字`,
-                ads: `广告文案风格：
-- 标题吸引眼球
-- 突出核心卖点
-- 使用简洁有力的短句
-- 包含行动号召
-- 150-300字`,
-                friends: `朋友圈文案风格：
-- 生活化、接地气
-- 适当使用emoji
-- 真实分享感
-- 引起共鸣
-- 100-200字`,
-                detail: `商品详情页风格：
-- 标题+副标题
-- 产品亮点（3-5个）
-- 适用场景
-- 用户评价（模拟）
-- 购买理由
-- 500-800字`
-            };
-            
-            const prompt = `请帮我写一篇营销文案。
-
-产品名称：${name}
-
-核心卖点：
-${features}
-
-要求：
-${typeGuide[type]}
-
-请直接输出文案，不要有多余的解释。`;
-
-            document.getElementById('copyLoading').classList.add('active');
-            document.getElementById('copyResult').style.display = 'none';
-            
-            const result = await callAI(prompt);
-            
-            document.getElementById('copyLoading').classList.remove('active');
-            
-            if (result) {
-                document.getElementById('copyContent').textContent = result;
-                document.getElementById('copyResult').style.display = 'block';
-            }
+        function copyResult(toolId) {
+            const text = document.getElementById(`${toolId}-output`).textContent;
+            navigator.clipboard.writeText(text);
+            const btn = document.querySelector(`#panel-${toolId} .copy-btn`);
+            btn.textContent = '已复制！';
+            setTimeout(() => btn.textContent = '复制', 1500);
         }
     </script>
 </body>
