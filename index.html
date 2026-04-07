@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI工具箱 - 周报生成器 | 简历诊断 | 文案助手</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+        
+        .api-config {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .api-config label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .api-config input, .api-config select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .api-config input:focus, .api-config select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            flex: 1;
+            min-width: 120px;
+            padding: 15px 20px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .tab:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .tab.active {
+            background: white;
+            color: #667eea;
+        }
+        
+        .tool-panel {
+            display: none;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .tool-panel.active {
+            display: block;
+        }
+        
+        .tool-title {
+            font-size: 1.8em;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .tool-desc {
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .form-group textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 120px;
+        }
+        
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .result-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .result-content {
+            color: #555;
+            line-height: 1.8;
+            white-space: pre-wrap;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .loading.active {
+            display: block;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .tips {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #856404;
+        }
+        
+        .tips strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        footer {
+            text-align: center;
+            color: rgba(255,255,255,0.8);
+            margin-top: 30px;
+            padding: 20px;
+        }
+        
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .tool-panel {
+                padding: 20px;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🤖 AI工具箱</h1>
+            <p class="subtitle">周报生成器 | 简历诊断 | 文案助手</p>
+        </header>
+        
+        <!-- API配置 -->
+        <div class="api-config">
+            <label>🔑 选择AI平台</label>
+            <select id="apiProvider">
+                <option value="siliconflow" selected>硅基流动（已配置，可直接使用）</option>
+                <option value="deepseek">DeepSeek（推荐，便宜好用）</option>
+                <option value="qwen">通义千问（阿里）</option>
+                <option value="openai">OpenAI（ChatGPT）</option>
+            </select>
+            
+            <label>🔐 API Key（已预配置，可直接使用）</label>
+            <input type="password" id="apiKey" value="sk-ayflritoqzooigndiyzyegzngtjnaaabokzslxshzybjnvyh" placeholder="请输入你的API Key">
+            
+            <div class="tips">
+                <strong>💡 如何获取API Key？</strong>
+                DeepSeek: <a href="https://platform.deepseek.com" target="_blank">platform.deepseek.com</a> 注册即送免费额度<br>
+                通义千问: <a href="https://dashscope.console.aliyun.com" target="_blank">dashscope.console.aliyun.com</a> 有免费额度<br>
+                硅基流动: <a href="https://siliconflow.cn" target="_blank">siliconflow.cn</a> 注册送额度
+            </div>
+        </div>
+        
+        <!-- 工具选择 -->
+        <div class="tabs">
+            <button class="tab active" data-tool="weekly">📝 周报生成</button>
+            <button class="tab" data-tool="resume">📄 简历诊断</button>
+            <button class="tab" data-tool="copywriting">✍️ 文案助手</button>
+        </div>
+        
+        <!-- 周报生成器 -->
+        <div id="weekly" class="tool-panel active">
+            <h2 class="tool-title">📝 AI周报生成器</h2>
+            <p class="tool-desc">输入你本周的工作内容关键词，AI帮你生成专业的工作周报。</p>
+            
+            <div class="form-group">
+                <label>本周工作内容（每行一个）</label>
+                <textarea id="weeklyInput" placeholder="例如：
+完成了用户登录模块的测试
+修复了3个bug
+参加了2次需求评审会议
+优化了自动化测试脚本"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label>周报风格</label>
+                <select id="weeklyStyle">
+                    <option value="formal">正式专业（适合发领导）</option>
+                    <option value="simple">简洁明了（适合团队内部）</option>
+                    <option value="detailed">详细展开（适合绩效汇报）</option>
+                </select>
+            </div>
+            
+            <button class="btn" onclick="generateWeekly()">生成周报</button>
+            
+            <div class="loading" id="weeklyLoading">
+                <div class="spinner"></div>
+                <p>AI正在生成周报...</p>
+            </div>
+            
+            <div class="result" id="weeklyResult" style="display: none;">
+                <div class="result-title">📄 生成的周报</div>
+                <div class="result-content" id="weeklyContent"></div>
+            </div>
+        </div>
+        
+        <!-- 简历诊断 -->
+        <div id="resume" class="tool-panel">
+            <h2 class="tool-title">📄 AI简历诊断</h2>
+            <p class="tool-desc">粘贴你的简历内容，AI帮你分析问题并给出优化建议。</p>
+            
+            <div class="form-group">
+                <label>简历内容</label>
+                <textarea id="resumeInput" placeholder="请粘贴你的简历内容..." style="min-height: 200px;"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label>目标职位（可选）</label>
+                <input type="text" id="resumeJob" placeholder="例如：软件测试工程师、产品经理">
+            </div>
+            
+            <button class="btn" onclick="analyzeResume()">诊断简历</button>
+            
+            <div class="loading" id="resumeLoading">
+                <div class="spinner"></div>
+                <p>AI正在分析简历...</p>
+            </div>
+            
+            <div class="result" id="resumeResult" style="display: none;">
+                <div class="result-title">🔍 诊断结果</div>
+                <div class="result-content" id="resumeContent"></div>
+            </div>
+        </div>
+        
+        <!-- 文案助手 -->
+        <div id="copywriting" class="tool-panel">
+            <h2 class="tool-title">✍️ AI文案助手</h2>
+            <p class="tool-desc">输入产品或服务信息，AI帮你生成营销文案。</p>
+            
+            <div class="form-group">
+                <label>产品/服务名称</label>
+                <input type="text" id="productName" placeholder="例如：智能手表、在线课程">
+            </div>
+            
+            <div class="form-group">
+                <label>核心卖点</label>
+                <textarea id="productFeatures" placeholder="例如：
+续航7天
+防水防尘
+支持50种运动模式"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label>文案类型</label>
+                <select id="copyType">
+                    <option value="xiaohongshu">小红书种草文</option>
+                    <option value="ads">广告文案</option>
+                    <option value="friends">朋友圈文案</option>
+                    <option value="detail">商品详情页</option>
+                </select>
+            </div>
+            
+            <button class="btn" onclick="generateCopy()">生成文案</button>
+            
+            <div class="loading" id="copyLoading">
+                <div class="spinner"></div>
+                <p>AI正在生成文案...</p>
+            </div>
+            
+            <div class="result" id="copyResult" style="display: none;">
+                <div class="result-title">✨ 生成的文案</div>
+                <div class="result-content" id="copyContent"></div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Made with ❤️ by AI工具箱 | 2026</p>
+        </footer>
+    </div>
+    
+    <script>
+        // Tab切换
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tool-panel').forEach(p => p.classList.remove('active'));
+                
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.tool).classList.add('active');
+            });
+        });
+        
+        // API配置
+        const apiEndpoints = {
+            deepseek: 'https://api.deepseek.com/v1/chat/completions',
+            qwen: 'https://dashscope.aliyuncs.com/api/v1/services/aigc/text-generation/generation',
+            openai: 'https://api.openai.com/v1/chat/completions',
+            siliconflow: 'https://api.siliconflow.cn/v1/chat/completions'
+        };
+        
+        const modelMap = {
+            deepseek: 'deepseek-chat',
+            qwen: 'qwen-plus',
+            openai: 'gpt-3.5-turbo',
+            siliconflow: 'deepseek-ai/DeepSeek-V2.5'
+        };
+        
+        // 调用API
+        async function callAI(prompt) {
+            const provider = document.getElementById('apiProvider').value;
+            const apiKey = document.getElementById('apiKey').value;
+            
+            if (!apiKey) {
+                alert('请先输入API Key！');
+                return null;
+            }
+            
+            const endpoint = apiEndpoints[provider];
+            const model = modelMap[provider];
+            
+            const body = {
+                model: model,
+                messages: [
+                    { role: 'system', content: '你是一个专业的助手，请用中文回答。' },
+                    { role: 'user', content: prompt }
+                ],
+                temperature: 0.7
+            };
+            
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${apiKey}`
+                    },
+                    body: JSON.stringify(body)
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`API错误: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                if (provider === 'qwen') {
+                    return data.output.text;
+                } else {
+                    return data.choices[0].message.content;
+                }
+            } catch (error) {
+                alert('调用失败: ' + error.message);
+                return null;
+            }
+        }
+        
+        // 生成周报
+        async function generateWeekly() {
+            const input = document.getElementById('weeklyInput').value.trim();
+            const style = document.getElementById('weeklyStyle').value;
+            
+            if (!input) {
+                alert('请输入工作内容！');
+                return;
+            }
+            
+            const styleGuide = {
+                formal: '使用正式、专业的商务语言，适合发给领导',
+                simple: '简洁明了，重点突出，适合团队内部同步',
+                detailed: '详细展开，包含具体成果和数据，适合绩效汇报'
+            };
+            
+            const prompt = `请帮我写一份工作周报。
+
+本周工作内容：
+${input}
+
+要求：
+1. ${styleGuide[style]}
+2. 结构清晰，分为"本周完成"、"进行中"、"下周计划"
+3. 使用专业的工作语言
+4. 适当补充细节，让周报更充实
+5. 控制在300-500字`;
+
+            document.getElementById('weeklyLoading').classList.add('active');
+            document.getElementById('weeklyResult').style.display = 'none';
+            
+            const result = await callAI(prompt);
+            
+            document.getElementById('weeklyLoading').classList.remove('active');
+            
+            if (result) {
+                document.getElementById('weeklyContent').textContent = result;
+                document.getElementById('weeklyResult').style.display = 'block';
+            }
+        }
+        
+        // 分析简历
+        async function analyzeResume() {
+            const resume = document.getElementById('resumeInput').value.trim();
+            const job = document.getElementById('resumeJob').value.trim();
+            
+            if (!resume) {
+                alert('请输入简历内容！');
+                return;
+            }
+            
+            const prompt = `请帮我诊断这份简历，给出详细的优化建议。
+
+${job ? `目标职位：${job}` : ''}
+
+简历内容：
+${resume}
+
+请从以下维度分析：
+1. 【整体评价】给简历打分（满分100分），指出主要问题
+2. 【内容问题】列出3-5个具体问题
+3. 【优化建议】针对每个问题给出具体的修改建议
+4. 【亮点提炼】帮助提炼简历中的优势
+5. 【示例修改】选择简历中一段内容，给出优化前后对比
+
+请用清晰的格式输出，方便阅读。`;
+
+            document.getElementById('resumeLoading').classList.add('active');
+            document.getElementById('resumeResult').style.display = 'none';
+            
+            const result = await callAI(prompt);
+            
+            document.getElementById('resumeLoading').classList.remove('active');
+            
+            if (result) {
+                document.getElementById('resumeContent').textContent = result;
+                document.getElementById('resumeResult').style.display = 'block';
+            }
+        }
+        
+        // 生成文案
+        async function generateCopy() {
+            const name = document.getElementById('productName').value.trim();
+            const features = document.getElementById('productFeatures').value.trim();
+            const type = document.getElementById('copyType').value;
+            
+            if (!name || !features) {
+                alert('请填写产品信息和卖点！');
+                return;
+            }
+            
+            const typeGuide = {
+                xiaohongshu: `小红书种草文风格：
+- 使用emoji表情
+- 开头用"姐妹们/宝子们"等亲切称呼
+- 分点列举卖点，每点用emoji标记
+- 结尾引导互动（点赞、收藏、评论）
+- 300-500字`,
+                ads: `广告文案风格：
+- 标题吸引眼球
+- 突出核心卖点
+- 使用简洁有力的短句
+- 包含行动号召
+- 150-300字`,
+                friends: `朋友圈文案风格：
+- 生活化、接地气
+- 适当使用emoji
+- 真实分享感
+- 引起共鸣
+- 100-200字`,
+                detail: `商品详情页风格：
+- 标题+副标题
+- 产品亮点（3-5个）
+- 适用场景
+- 用户评价（模拟）
+- 购买理由
+- 500-800字`
+            };
+            
+            const prompt = `请帮我写一篇营销文案。
+
+产品名称：${name}
+
+核心卖点：
+${features}
+
+要求：
+${typeGuide[type]}
+
+请直接输出文案，不要有多余的解释。`;
+
+            document.getElementById('copyLoading').classList.add('active');
+            document.getElementById('copyResult').style.display = 'none';
+            
+            const result = await callAI(prompt);
+            
+            document.getElementById('copyLoading').classList.remove('active');
+            
+            if (result) {
+                document.getElementById('copyContent').textContent = result;
+                document.getElementById('copyResult').style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>
